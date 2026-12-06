@@ -1,3 +1,6 @@
+import { Categoria } from './categoria.model';
+import { Marcas } from './marca.model';
+
 export interface Producto {
     id?: number;
     categoria_id?: number;
@@ -10,5 +13,7 @@ export interface Producto {
     precio?: number;
     stock?: number;
     url_imagen?: string;
-    estado?: 'Activo' | 'Inactivo'; 
+    estado?: 'Activo' | 'Inactivo';
+    categoria?: Categoria;
+    marca?: Marcas;
 }
