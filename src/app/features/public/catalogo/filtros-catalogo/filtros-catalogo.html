@@ -1,0 +1,30 @@
+<div class="bg-surface-100 rounded-xl border border-surface-300 p-5 shadow-sm">
+  <form [formGroup]="form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+    <div class="sm:col-span-2 lg:col-span-4">
+      <p-icon-field>
+        <p-inputicon class="pi pi-search" />
+        <input pInputText formControlName="search" placeholder="Buscar producto por nombre" autocomplete="off" class="w-full" />
+      </p-icon-field>
+    </div>
+
+    <p-select [options]="padres()" formControlName="categoria_id" optionLabel="nombre" optionValue="id"
+      placeholder="Categoría" [showClear]="true" appendTo="body" class="w-full" />
+
+    <p-select [options]="subcategorias()" formControlName="subcategoria_id" optionLabel="nombre" optionValue="id"
+      placeholder="Subcategoría" emptyMessage="Elegí una categoría" [showClear]="true" appendTo="body" class="w-full" />
+
+    <p-select [options]="marcas()" formControlName="marca_id" optionLabel="nombre" optionValue="id"
+      placeholder="Marca" [showClear]="true" appendTo="body" class="w-full" />
+
+    <p-select [options]="ordenes" formControlName="orden" optionLabel="label" optionValue="value"
+      placeholder="Ordenar por" [showClear]="true" appendTo="body" class="w-full" />
+
+    <p-inputnumber formControlName="precio_min" placeholder="Precio mínimo" [min]="0" styleClass="w-full" inputStyleClass="w-full" />
+    <p-inputnumber formControlName="precio_max" placeholder="Precio máximo" [min]="0" styleClass="w-full" inputStyleClass="w-full" />
+
+    <div class="sm:col-span-2 flex justify-end items-center">
+      <p-button label="Limpiar filtros" icon="pi pi-filter-slash" severity="secondary" [raised]="true" (onClick)="resetear()" />
+    </div>
+  </form>
+</div>
