@@ -1,0 +1,28 @@
+<div class="bg-white rounded-xl border border-surface-300 shadow-sm overflow-hidden flex flex-col h-full">
+  <a [routerLink]="['/producto', producto().id]" class="block aspect-[4/3] bg-surface-100">
+    @if (producto().url_imagen && !imagenFallida()) {
+    <img [src]="producto().url_imagen" [alt]="producto().nombre" class="w-full h-full object-cover"
+      (error)="imagenFallida.set(true)" />
+    } @else {
+    <div class="w-full h-full flex items-center justify-center text-gray-400">
+      <i class="pi pi-image text-5xl"></i>
+    </div>
+    }
+  </a>
+
+  <div class="p-4 flex flex-col gap-1 flex-1">
+    <span class="text-xs text-gray-500">{{ producto().marca?.nombre }} · {{ producto().categoria?.nombre }}</span>
+    <a [routerLink]="['/producto', producto().id]" class="font-semibold hover:text-orange-600 line-clamp-2">
+      {{ producto().nombre }}
+    </a>
+    <span class="text-xl font-bold mt-1">{{ producto().precio | currency:'ARS':'symbol-narrow':'1.0-0' }}</span>
+    @if (sinStock()) {
+    <span class="text-xs text-red-600 font-medium">Agotado</span>
+    }
+
+    <div class="mt-auto pt-3">
+      <p-button label="Agregar al carrito" icon="pi pi-shopping-cart" styleClass="w-full" class="w-full"
+        [disabled]="sinStock()" (onClick)="agregar.emit(producto())" />
+    </div>
+  </div>
+</div>
