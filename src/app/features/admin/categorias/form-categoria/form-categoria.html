@@ -1,85 +1,47 @@
 <div class="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth">
   <div class="max-w-7xl mx-auto flex flex-col gap-4">
 
-    <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
       <div>
-        <h1 class="text-3xl font-bold text-slate-900">Crear nueva categoria</h1>
-        <p class="text-slate-600">Agrega nuevas categorias de productos al inventario</p>
+        <h1 class="text-3xl font-bold text-slate-900">
+          {{ isEditMode ? 'Editar categoría' : 'Crear nueva categoría' }}
+        </h1>
+        <p class="text-slate-600">
+          {{ isEditMode
+          ? 'Modifica los datos de la categoría seleccionada.'
+          : 'Agrega una nueva categoría de productos al inventario.' }}
+        </p>
       </div>
       <div class="flex gap-4">
         <p-button label="Cancelar" [raised]="true" severity="secondary" [routerLink]="['/admin/lista-categorias']" />
-        <p-button label="Guardar Categoria" [raised]="true" severity="primary" icon="pi pi-save"
+        <p-button label="Guardar Categoría" [raised]="true" severity="primary" icon="pi pi-save"
           (onClick)="guardarCategoria()" />
-
       </div>
     </div>
 
-    <!-- Formulario -->
     <form [formGroup]="formCategoria" class="grid grid-cols-1 gap-5 lg:grid-cols-3">
-
-      <!-- Información general -->
-      <section class="lg:col-span-2 bg-surface-100 p-6 rounded-xl
-               border border-surface-300 shadow-sm">
-
+      <section class="lg:col-span-2 bg-surface-100 p-6 rounded-xl border border-surface-300 shadow-sm">
         <h3 class="text-lg font-bold mb-4">
           <span class="pi pi-info-circle text-blue-600 mr-1"></span>
           Información General
         </h3>
-
-        <div class="grid grid-cols-1 gap-4">
-
-          <!-- Nombre -->
-          <div>
-            <label class="block text-sm font-medium text-gray-600 mb-1">
-              Nombre de la Categoría
-            </label>
-
-            <input pInputText type="text" formControlName="nombre" placeholder="Ej: percutor, contundente, punzante"
-              class="w-full" />
-
-            @if (
-            formCategoria.get('nombre')?.invalid &&
-            formCategoria.get('nombre')?.touched
-            ) {
-            <small class="text-red-600">
-              El nombre de la categoría debe tener entre 3 y 10 caracteres.
-            </small>
-            }
-          </div>
-
-
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1">Nombre de la Categoría</label>
+          <input pInputText type="text" formControlName="nombre" placeholder="Ej: Martillos, Taladros" class="w-full" />
+          @if (formCategoria.get('nombre')?.invalid && formCategoria.get('nombre')?.touched) {
+          <small class="text-red-600">El nombre debe tener entre 3 y 50 caracteres.</small>
+          }
         </div>
       </section>
 
-      <!-- Organización -->
-      <section class="bg-surface-100 p-6 rounded-xl
-               border border-surface-300 shadow-sm">
-
+      <section class="bg-surface-100 p-6 rounded-xl border border-surface-300 shadow-sm">
         <h3 class="text-lg font-bold mb-4">
           <span class="pi pi-sitemap text-blue-600 mr-1"></span>
           Asignar categoría padre
         </h3>
-
-        <div class="grid lg:grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-600 mb-1">Categoria Padre</label>
-            <p-select [options]="categoriasPadre()" optionLabel="nombre" optionValue="id"
-              placeholder="Selecciona un categoria" class="w-full" appendTo="body" formControlName="parent_id"
-              [showClear]="true" />
-
-
-          </div>
-        </div>
+        <p-select [options]="categoriasPadre()" formControlName="parent_id" optionLabel="nombre" optionValue="id"
+          placeholder="Selecciona una categoría" class="w-full" appendTo="body" [showClear]="true" />
       </section>
     </form>
-
-    @if (showDebug) {
-    <div class="mt-6 p-4 bg-surface-100 rounded-lg text-xs">
-      <pre>{{ formCategoria.value | json }}</pre>
-      <pre>Formulario es Valido: {{ formCategoria.valid | json }}</pre>
-    </div>
-    }
-
   </div>
 </div>
