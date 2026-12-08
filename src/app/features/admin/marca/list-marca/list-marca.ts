@@ -31,7 +31,6 @@ export class ListaMarcas {
   obtenerMarcas(): void {
     this.marcasService.obtenerMarcas().subscribe(
       (data) => {
-        console.log(data);
         this.marcas.set(data);
       },
       () => {

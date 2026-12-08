@@ -31,7 +31,6 @@ export class ListaProductos {
   obtenerProducto(): void {
     this.productosService.obtenerProducto().subscribe(
       (data) => {
-        console.log(data);
         this.productos.set(data);
       },
       () => {
