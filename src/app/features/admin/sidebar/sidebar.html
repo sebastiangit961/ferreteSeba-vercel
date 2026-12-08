@@ -14,5 +14,10 @@
         </a>
     </ng-template>
 
-
+    <ng-template #end>
+        <div class="p-4 mt-auto">
+            <p-button label="Cerrar sesión" icon="pi pi-sign-out" severity="danger" [outlined]="true"
+                styleClass="w-full" class="w-full" (onClick)="cerrarSesion()" />
+        </div>
+    </ng-template>
 </p-menu>
