@@ -5,6 +5,8 @@ Tienda online de ferreteria desarrollada en Angular. Incluye un catalogo publico
 - Frontend: https://github.com/wilonchoD/ferreteSeba
 - Backend (API): https://github.com/wilonchoD/api-ferreteria-laravel
 
+- railway back: https://backend-ferreteria-railway-production.up.railway.app
+
 ## Tecnologias
 
 - Angular 21 (componentes standalone, Signals, modo zoneless, rutas con parametros)
