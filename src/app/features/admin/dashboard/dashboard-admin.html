@@ -1,62 +1,145 @@
 <div class="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth">
     <div class="max-w-7xl mx-auto flex flex-col gap-4">
+
         <div>
             <h1 class="text-3xl font-bold">Dashboard</h1>
-            <p class="text-gray-700">resumen de la ferreteria</p>
+            <p class="text-gray-700">Resumen de la ferretería</p>
         </div>
+
+        <!-- Búsqueda consolidada -->
+        <div class="bg-surface-100 rounded-xl border border-surface-300 p-5 shadow-sm">
+            <p-icon-field>
+                <p-inputicon class="pi pi-search" />
+                <input pInputText [formControl]="busqueda" autocomplete="off" class="w-full"
+                    placeholder="Buscar por ID de pedido, nombre de producto o email de cliente" />
+            </p-icon-field>
+
+            @if (resultados(); as r) {
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 text-sm">
+                <div>
+                    <h4 class="font-bold mb-1">Pedidos</h4>
+                    @for (p of r.pedidos; track p.id) {
+                    <a [routerLink]="['/admin/lista-pedidos']" [queryParams]="{ search: p.id }"
+                        class="block hover:text-orange-600">
+                        #{{ p.id }} · {{ p.user?.email }} · {{ p.estado }}
+                    </a>
+                    } @empty {
+                    <span class="text-gray-500">Sin resultados</span>
+                    }
+                </div>
+                <div>
+                    <h4 class="font-bold mb-1">Productos</h4>
+                    @for (p of r.productos; track p.id) {
+                    <button type="button" class="block text-left hover:text-orange-600 cursor-pointer"
+                        (click)="irAProducto(p.id)">
+                        {{ p.nombre }} (stock {{ p.stock }})
+                    </button>
+                    } @empty {
+                    <span class="text-gray-500">Sin resultados</span>
+                    }
+                </div>
+                <div>
+                    <h4 class="font-bold mb-1">Clientes</h4>
+                    @for (c of r.clientes; track c.id) {
+                    <a [routerLink]="['/admin/lista-usuarios']" [queryParams]="{ search: c.email }"
+                        class="block hover:text-orange-600">
+                        {{ c.name }} · {{ c.email }}
+                    </a>
+                    } @empty {
+                    <span class="text-gray-500">Sin resultados</span>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+
+        @if (cargando()) {
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <p-skeleton height="7rem" borderRadius="12px" />
+            <p-skeleton height="7rem" borderRadius="12px" />
+            <p-skeleton height="7rem" borderRadius="12px" />
+        </div>
+        } @else if (error()) {
+        <p class="text-red-600 text-sm">No se pudo cargar el resumen.</p>
+        } @else if (resumen(); as d) {
+
+        <!-- KPIs -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <p-card styleClass="shadow-sm">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-gray-500 text-sm">Categorías</p>
-                        @if (cargandoCategorias()) {
-                        <p-skeleton width="4rem" height="2.5rem" />
-                        } @else {
-                        <p class="text-4xl font-bold">{{ totalCategorias() }}</p>
-                        }
+                        <p class="text-gray-500 text-sm">Pedidos pendientes</p>
+                        <p class="text-4xl font-bold">{{ d.pedidos_pendientes }}</p>
                     </div>
-                    <i class="pi pi-tag text-4xl text-blue-500"></i>
+                    <i class="pi pi-shopping-bag text-4xl text-orange-500"></i>
                 </div>
-                <a routerLink="/admin/lista-categorias" class="text-sm text-blue-600 hover:underline mt-2 inline-block">
-                    Ver categorías
-                </a>
-            </p-card>
-            <p-card styleClass="shadow-sm">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-500 text-sm">Marcas</p>
-                        @if (cargandoMarcas()) {
-                        <p-skeleton width="4rem" height="2.5rem" />
-                        } @else {
-                        <p class="text-4xl font-bold">{{ totalMarcas() }}</p>
-                        }
-                    </div>
-                    <i class="pi pi-bookmark text-4xl text-orange-500"></i>
-                </div>
-                <a routerLink="/admin/lista-marcas" class="text-sm text-blue-600 hover:underline mt-2 inline-block">
-                    Ver marcas
-                </a>
-            </p-card>
-            <p-card styleClass="shadow-sm">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-500 text-sm">Productos</p>
-                        @if (cargandoProductos()) {
-                        <p-skeleton width="4rem" height="2.5rem" />
-                        } @else {
-                        <p class="text-4xl font-bold">{{ totalProductos() }}</p>
-                        }
-                    </div>
-                    <i class="pi pi-box text-4xl text-green-500"></i>
-                </div>
-                <a routerLink="/admin/lista-productos" class="text-sm text-blue-600 hover:underline mt-2 inline-block">
-                    Ver productos
-                </a>
+                <a [routerLink]="['/admin/lista-pedidos']" [queryParams]="{ estado: 'Pendiente' }"
+                    class="text-sm text-blue-600 hover:underline mt-2 inline-block">Ver pedidos pendientes</a>
             </p-card>
 
+            <p-card styleClass="shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">Productos agotados</p>
+                        <p class="text-4xl font-bold">{{ d.productos_agotados }}</p>
+                    </div>
+                    <i class="pi pi-box text-4xl text-red-500"></i>
+                </div>
+                <a routerLink="/admin/lista-productos"
+                    class="text-sm text-blue-600 hover:underline mt-2 inline-block">Ver
+                    productos</a>
+            </p-card>
+
+            <p-card styleClass="shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">Usuarios nuevos (7 días)</p>
+                        <p class="text-4xl font-bold">{{ d.usuarios_nuevos_semana }}</p>
+                    </div>
+                    <i class="pi pi-users text-4xl text-green-500"></i>
+                </div>
+                <a routerLink="/admin/lista-usuarios"
+                    class="text-sm text-blue-600 hover:underline mt-2 inline-block">Ver
+                    usuarios</a>
+            </p-card>
         </div>
-        @if (error()) {
-        <p class="text-red-600 text-sm">No se pudieron cargar los totales.</p>
+
+        <!-- Alerta de stock bajo -->
+        <div class="rounded-xl border border-orange-300 bg-orange-50 p-5">
+            <h3 class="font-bold text-orange-900">
+                <i class="pi pi-exclamation-triangle mr-1"></i>
+                Stock bajo (menos de {{ d.umbral_stock_bajo }} unidades)
+            </h3>
+            @if (d.stock_bajo.length === 0) {
+            <p class="text-sm text-orange-900 mt-2">No hay productos con stock bajo.</p>
+            } @else {
+            <ul class="mt-2 text-sm text-orange-900 list-disc pl-5">
+                @for (p of d.stock_bajo; track p.id) {
+                <li>
+                    <button type="button" class="hover:underline cursor-pointer text-left" (click)="irAProducto(p.id)">
+                        {{ p.nombre }}: {{ p.stock === 0 ? 'agotado' : p.stock + ' unidades' }}
+                    </button>
+                </li>
+                }
+            </ul>
+            }
+        </div>
+
+        <!-- Totales del catálogo -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+            <a routerLink="/admin/lista-categorias"
+                class="bg-surface-100 rounded-xl border border-surface-300 p-4 hover:border-orange-400">
+                Categorías: <span class="font-bold">{{ d.total_categorias }}</span>
+            </a>
+            <a routerLink="/admin/lista-marcas"
+                class="bg-surface-100 rounded-xl border border-surface-300 p-4 hover:border-orange-400">
+                Marcas: <span class="font-bold">{{ d.total_marcas }}</span>
+            </a>
+            <a routerLink="/admin/lista-productos"
+                class="bg-surface-100 rounded-xl border border-surface-300 p-4 hover:border-orange-400">
+                Productos: <span class="font-bold">{{ d.total_productos }}</span>
+            </a>
+        </div>
         }
     </div>
 </div>

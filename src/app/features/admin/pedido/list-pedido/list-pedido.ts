@@ -16,6 +16,7 @@ import { TagModule } from 'primeng/tag';
 import { EstadoPedido, Pedido } from '../../../../core/models/pedido.model';
 import { PedidoService } from '../../../../core/services/pedido.service';
 import { Estado } from '../../../../shared/components/estado-pedido';
+import { ActivatedRoute } from '@angular/router';
 
 const TRANSICIONES: Record<EstadoPedido, EstadoPedido[]> = {
   Pendiente: ['Procesando', 'Cancelado'],
@@ -38,6 +39,7 @@ export class ListaPedidos implements OnInit {
   private pedidoService = inject(PedidoService);
   private toast = inject(MessageService);
 
+  private route = inject(ActivatedRoute);
   protected pedidos = signal<Pedido[]>([]);
   protected cargando = signal(true);
   protected estados = ['Pendiente', 'Procesando', 'Enviado', 'Entregado', 'Cancelado'];
@@ -63,6 +65,11 @@ export class ListaPedidos implements OnInit {
   }
 
   ngOnInit() {
+    const q = this.route.snapshot.queryParamMap;
+    this.filtros.patchValue(
+      { estado: q.get('estado'), search: q.get('search') ?? '' },
+      { emitEvent: false }
+    );
     this.cargar();
   }
 
