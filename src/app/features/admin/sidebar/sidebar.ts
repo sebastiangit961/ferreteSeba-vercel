@@ -27,8 +27,10 @@ export class Sidebar implements OnInit {
       { label: 'Categorías', icon: 'pi pi-sitemap', routerLink: '/admin/lista-categorias' },
       { label: 'Productos', icon: 'pi pi-box', routerLink: '/admin/lista-productos' },
       { label: 'Marcas', icon: 'pi pi-tags', routerLink: '/admin/lista-marcas' },
-            { label: 'Pedidos', icon: 'pi pi-shopping-bag', routerLink: '/admin/lista-pedidos' },
+      { label: 'Pedidos', icon: 'pi pi-shopping-bag', routerLink: '/admin/lista-pedidos' },
+      { label: 'Usuarios', icon: 'pi pi-users', routerLink: '/admin/lista-usuarios' },
       { label: 'Ver tienda', icon: 'pi pi-shop', routerLink: '/catalogo' },
+
     ];
   }
 

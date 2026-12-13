@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 
 import { ListaCategorias } from './categorias/list-categoria/list-categoria';
 import { FormCategoria } from './categorias/form-categoria/form-categoria';
-
+import { ListaUsuarios } from './usuario/list-usuario/list-usuario';
 import { ListaProductos } from './producto/list-producto/list-producto';
 import { FormProducto } from './producto/form-producto/form-producto';
 
@@ -25,6 +25,11 @@ export const adminRoutes: Routes = [
     title: 'Categorías'
   },
 
+  {
+    path: 'lista-usuarios',
+    component: ListaUsuarios,
+    title: 'Usuarios'
+  },
   {
     path: 'form-categoria',
     component: FormCategoria,

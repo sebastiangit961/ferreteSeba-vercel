@@ -1,0 +1,50 @@
+<div class="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth">
+  <div class="max-w-7xl mx-auto flex flex-col gap-4">
+
+    <div>
+      <h1 class="text-3xl font-bold">Usuarios</h1>
+      <p class="text-gray-600">Usuarios registrados en la tienda</p>
+    </div>
+
+    <div class="bg-surface-300 rounded-xl border border-surface-400 p-7 shadow-sm">
+      <p-icon-field>
+        <p-inputicon class="pi pi-search" />
+        <input pInputText [ngModel]="filtro()" (ngModelChange)="filtro.set($event)" autocomplete="off"
+          placeholder="Buscar por nombre o email" class="w-full" />
+      </p-icon-field>
+    </div>
+
+    <div class="card">
+      <p-table [value]="filtrados()" [loading]="cargando()" [tableStyle]="{ 'min-width': '30rem' }">
+        <ng-template #header>
+          <tr>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Registro</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-u>
+          <tr>
+            <td class="font-semibold">{{ u.name }}</td>
+            <td>{{ u.email }}</td>
+            <td>
+              <p-tag [value]="u.rol ?? 'Sin rol'" [severity]="u.rol === 'Administrador' ? 'warn' : 'secondary'" />
+            </td>
+            <td>{{ u.created_at | date:'dd/MM/yyyy' }}</td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="4" class="text-center py-6">No se encontraron usuarios.</td>
+          </tr>
+        </ng-template>
+        <ng-template #footer>
+          <tr>
+            <td colspan="4">En total son {{ filtrados().length }} usuarios.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
