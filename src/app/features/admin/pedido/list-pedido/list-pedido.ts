@@ -15,7 +15,7 @@ import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { EstadoPedido, Pedido } from '../../../../core/models/pedido.model';
 import { PedidoService } from '../../../../core/services/pedido.service';
-import { Estado } from '../../../../shared/utils/estado-pedido';
+import { Estado } from '../../../../shared/components/estado-pedido';
 
 const TRANSICIONES: Record<EstadoPedido, EstadoPedido[]> = {
   Pendiente: ['Procesando', 'Cancelado'],

@@ -8,7 +8,7 @@ import { TagModule } from 'primeng/tag';
 import { Pedido } from '../../../core/models/pedido.model';
 import { PedidoService } from '../../../core/services/pedido.service';
 import { AuthService } from '../../../core/auth/auth.service';
-import { Estado } from '../../../shared/utils/estado-pedido';
+import { Estado } from '../../../shared/components/estado-pedido';
 
 @Component({
   selector: 'app-mis-pedidos',
