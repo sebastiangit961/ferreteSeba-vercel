@@ -10,11 +10,12 @@ import { Checkout } from './features/public/checkout/checkout';
 import { MisPedidos } from './features/public/pedidos/pedidos';
 import { PedidoDetalle } from './features/public/pedido-detalle/pedido-detalle';
 import { Register } from './features/public/register-page/register';
+import { adminGuard } from './core/auth/admin.guard';
 
 export const routes: Routes = [
   { path: 'login', component: Login, title: 'Iniciar sesión' },
   { path: 'register', component: Register, title: 'Crear cuenta' },
-  { path: 'admin', component: AdminLayout, children: adminRoutes },
+  { path: 'admin', component: AdminLayout, children: adminRoutes, canActivate: [adminGuard] },
   {
     path: '',
     component: PublicLayout,
