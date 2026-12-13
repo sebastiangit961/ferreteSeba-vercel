@@ -1,7 +1,8 @@
-import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
+import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import { SkeletonModule } from 'primeng/skeleton';
 import { Producto } from '../../../core/models/producto.model';
 import { Categoria } from '../../../core/models/categoria.model';
@@ -15,7 +16,7 @@ import { FiltrosCatalogo } from './filtros-catalogo/filtros-catalogo';
 
 @Component({
   selector: 'app-catalogo',
-  imports: [ButtonModule, SkeletonModule, ProductoCard, FiltrosCatalogo],
+  imports: [ButtonModule, PaginatorModule, SkeletonModule, ProductoCard, FiltrosCatalogo],
   templateUrl: './catalogo.html',
 })
 export class Catalogo implements OnInit, OnDestroy {
@@ -32,7 +33,22 @@ export class Catalogo implements OnInit, OnDestroy {
   protected error = signal(false);
   protected skeletons = Array.from({ length: 8 });
 
-  private filtros: FiltrosProducto = {};
+  protected filtros = signal<FiltrosProducto>({});
+  protected total = signal(0);
+  protected first = signal(0);
+  protected rows = 8;
+
+  protected mensajeVacio = computed(() => {
+    const f = this.filtros();
+    if (f.search) return `No encontramos productos que coincidan con '${f.search}'.`;
+    if (f.categoria_id) {
+      const c = this.categorias().find((x) => x.id === f.categoria_id);
+      if (c) return `Actualmente no tenemos stock de productos en ${c.nombre}.`;
+    }
+    if (f.marca_id || f.precio_min != null || f.precio_max != null) return 'No se encontraron productos.';
+    return 'Disculpa, no hay productos disponibles por el momento.';
+  });
+
   private sub?: Subscription;
 
   ngOnInit() {
@@ -46,8 +62,15 @@ export class Catalogo implements OnInit, OnDestroy {
   }
 
   aplicarFiltros(f: FiltrosProducto) {
-    this.filtros = f;
+    this.filtros.set(f);
+    this.first.set(0);
     this.cargarProductos();
+  }
+
+  cambiarPagina(e: PaginatorState) {
+    this.first.set(e.first ?? 0);
+    this.cargarProductos();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   cargarProductos() {
@@ -55,9 +78,13 @@ export class Catalogo implements OnInit, OnDestroy {
     this.cargando.set(true);
     this.error.set(false);
 
-    this.sub = this.productosService.obtenerProducto({ ...this.filtros, estado: 'Activo' }).subscribe({
-      next: (data) => {
-        this.productos.set(data);
+    const pagina = Math.floor(this.first() / this.rows) + 1;
+    const filtros = { ...this.filtros(), estado: 'Activo', con_stock: true };
+
+    this.sub = this.productosService.obtenerPagina(filtros, pagina, this.rows).subscribe({
+      next: (res) => {
+        this.productos.set(res.data);
+        this.total.set(res.total);
         this.cargando.set(false);
       },
       error: () => {
@@ -72,7 +99,7 @@ export class Catalogo implements OnInit, OnDestroy {
     this.toast.add(
       ok
         ? { severity: 'success', summary: 'Producto agregado al carrito', life: 2500 }
-        : { severity: 'warn', summary: 'Stock máximo alcanzado', detail: `Solo hay ${producto.stock} unidades.`, life: 3000 }
+        : { severity: 'warn', summary: 'Stock máximo alcanzado', detail: `Solo quedan ${producto.stock} unidades en stock.`, life: 3000 }
     );
   }
 }

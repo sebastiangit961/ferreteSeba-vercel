@@ -21,14 +21,18 @@
   } @else if (productos().length === 0) {
   <div class="text-center py-16 text-gray-600">
     <i class="pi pi-search text-4xl"></i>
-    <p class="mt-3">No se encontraron productos.</p>
+    <p class="mt-3">{{ mensajeVacio() }}</p>
   </div>
   } @else {
-  <p class="text-sm text-gray-600">{{ productos().length }} productos</p>
+  <p class="text-sm text-gray-600">{{ total() }} productos</p>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
     @for (p of productos(); track p.id) {
     <app-producto-card [producto]="p" (agregar)="agregarAlCarrito($event)" />
     }
   </div>
+
+  @if (total() > rows) {
+  <p-paginator [first]="first()" [rows]="rows" [totalRecords]="total()" (onPageChange)="cambiarPagina($event)" />
+  }
   }
 </div>

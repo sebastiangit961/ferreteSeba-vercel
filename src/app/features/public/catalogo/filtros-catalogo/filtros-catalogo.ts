@@ -27,6 +27,8 @@ export class FiltrosCatalogo {
   protected ordenes = [
     { label: 'Precio: menor a mayor', value: 'precio_asc' },
     { label: 'Precio: mayor a menor', value: 'precio_desc' },
+    { label: 'Nombre: A a Z', value: 'nombre_asc' },
+    { label: 'Nombre: Z a A', value: 'nombre_desc' },
   ];
 
   form = this.fb.group({
