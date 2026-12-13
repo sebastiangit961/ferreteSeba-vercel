@@ -1,0 +1,125 @@
+<div class="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth">
+  <div class="max-w-7xl mx-auto flex flex-col gap-4">
+
+    <div>
+      <h1 class="text-3xl font-bold">Pedidos</h1>
+      <p class="text-gray-600">Seguí y actualizá el estado de los pedidos</p>
+    </div>
+
+    <form [formGroup]="filtros"
+      class="bg-surface-300 rounded-xl border border-surface-400 p-7 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4">
+      <p-icon-field>
+        <p-inputicon class="pi pi-search" />
+        <input pInputText formControlName="search" placeholder="Buscar por ID, nombre o email" autocomplete="off"
+          class="w-full" />
+      </p-icon-field>
+      <p-select [options]="estados" formControlName="estado" placeholder="Filtrar por estado" [showClear]="true"
+        appendTo="body" class="w-full" />
+      <div class="self-center">
+        <p-button label="Reset" [raised]="true" severity="secondary" icon="pi pi-filter-slash" (onClick)="limpiar()" />
+      </div>
+    </form>
+
+    <div class="card">
+      <p-table [value]="pedidos()" [loading]="cargando()" [tableStyle]="{ 'min-width': '50rem' }">
+        <ng-template #header>
+          <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Total</th>
+            <th>Pago</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-p>
+          <tr>
+            <td class="font-semibold">#{{ p.id }}</td>
+            <td>{{ p.user?.name }}<div class="text-xs text-gray-500">{{ p.user?.email }}</div></td>
+            <td>{{ p.fecha_pedido | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ p.total_pedido | currency:'ARS':'symbol-narrow':'1.0-0' }}</td>
+            <td>{{ p.metodo_pago }}<div class="text-xs text-gray-500">{{ p.estado_pago }}</div></td>
+            <td><p-tag [value]="p.estado" [severity]="severidad(p.estado)" /></td>
+            <td>
+              <p-button icon="pi pi-eye" [rounded]="true" severity="secondary" [raised]="true"
+                (onClick)="verDetalle(p)" />
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="7" class="text-center py-6">No se encontraron pedidos.</td>
+          </tr>
+        </ng-template>
+        <ng-template #footer>
+          <tr>
+            <td colspan="7">En total son {{ pedidos().length }} pedidos.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
+
+<p-dialog [header]="'Pedido #' + (seleccionado()?.id ?? '')" [(visible)]="detalleVisible" [modal]="true"
+  [style]="{ width: '42rem' }" [breakpoints]="{ '640px': '95vw' }">
+  @if (seleccionado(); as p) {
+  <div class="flex flex-col gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-700">
+      <p><span class="font-medium">Cliente:</span> {{ p.user?.name }} ({{ p.user?.email }})</p>
+      <p><span class="font-medium">Fecha:</span> {{ p.fecha_pedido | date:'dd/MM/yyyy HH:mm' }}</p>
+      <p><span class="font-medium">Pago:</span> {{ p.metodo_pago }} · {{ p.estado_pago }}</p>
+      <p><span class="font-medium">Envío:</span> {{ p.direccion_envio }}</p>
+    </div>
+
+    <p-table [value]="p.detalles ?? []">
+      <ng-template #header>
+        <tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Subtotal</th></tr>
+      </ng-template>
+      <ng-template #body let-d>
+        <tr>
+          <td>{{ d.producto?.nombre }}</td>
+          <td>{{ d.cantidad }}</td>
+          <td>{{ d.precio_unitario_al_comprar | currency:'ARS':'symbol-narrow':'1.0-0' }}</td>
+          <td>{{ d.precio_unitario_al_comprar * d.cantidad | currency:'ARS':'symbol-narrow':'1.0-0' }}</td>
+        </tr>
+      </ng-template>
+      <ng-template #footer>
+        <tr>
+          <td colspan="3" class="text-right font-bold">Total</td>
+          <td class="font-bold">{{ p.total_pedido | currency:'ARS':'symbol-narrow':'1.0-0' }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <div class="flex items-center gap-2">
+      <span class="font-medium">Estado actual:</span>
+      <p-tag [value]="p.estado" [severity]="severidad(p.estado)" />
+    </div>
+
+    @if (opcionesEstado().length > 0) {
+    <div class="flex flex-col gap-3">
+      <p-select [options]="opcionesEstado()" [(ngModel)]="nuevoEstado" placeholder="Nuevo estado" appendTo="body"
+        class="w-full" />
+      @if (nuevoEstado() === 'Cancelado') {
+      <div class="flex items-center gap-2">
+        <p-checkbox [(ngModel)]="reintegrar" [binary]="true" inputId="reintegrar" />
+        <label for="reintegrar">Reintegrar el stock de los productos</label>
+      </div>
+      }
+    </div>
+    } @else {
+    <p class="text-sm text-gray-500">Este pedido ya no admite cambios de estado.</p>
+    }
+  </div>
+  }
+
+  <ng-template #footer>
+    <p-button label="Cerrar" severity="secondary" [text]="true" (onClick)="detalleVisible.set(false)" />
+    @if (opcionesEstado().length > 0) {
+    <p-button label="Guardar estado" icon="pi pi-save" [disabled]="!nuevoEstado()" [loading]="guardando()"
+      (onClick)="guardarEstado()" />
+    }
+  </ng-template>
+</p-dialog>

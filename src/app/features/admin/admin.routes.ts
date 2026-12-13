@@ -9,6 +9,7 @@ import { FormProducto } from './producto/form-producto/form-producto';
 import { ListaMarcas } from './marca/list-marca/list-marca';
 import { FormMarca } from './marca/form-marca/form-marca';
 import { DashboardAdmin } from './dashboard/dashboard-admin';
+import { ListaPedidos } from './pedido/list-pedido/list-pedido';
 
 export const adminRoutes: Routes = [
 
@@ -70,6 +71,12 @@ export const adminRoutes: Routes = [
     path: 'form-marca/:id',
     component: FormMarca,
     title: 'Editar Marca'
+  },
+
+  {
+    path: 'lista-pedidos',
+    component: ListaPedidos,
+    title: 'Pedidos'
   },
 
   {
