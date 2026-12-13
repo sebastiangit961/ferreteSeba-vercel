@@ -1,78 +1,87 @@
 <div class="flex flex-col gap-6">
-  <div>
-    <h1 class="text-3xl font-bold">Finalizar compra</h1>
-    <p class="text-gray-600">Revisá tu pedido y elegí cómo pagar</p>
-  </div>
+    <div>
+        <h1 class="text-3xl font-bold">Finalizar compra</h1>
+        <p class="text-gray-600">Revisá tu pedido y elegí cómo pagar</p>
+    </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-    <form [formGroup]="form" class="lg:col-span-2 flex flex-col gap-5">
+        <form [formGroup]="form" class="lg:col-span-2 flex flex-col gap-5">
 
-      <section class="bg-white rounded-xl border border-surface-300 shadow-sm p-6">
-        <h3 class="text-lg font-bold mb-4"><span class="pi pi-truck text-orange-600 mr-1"></span> Dirección de envío</h3>
-        <textarea pTextarea formControlName="direccion_envio" rows="3" class="w-full"
-          placeholder="Calle, número, ciudad"></textarea>
-        @if (form.get('direccion_envio')?.invalid && form.get('direccion_envio')?.touched) {
-        <small class="text-red-600">La dirección es obligatoria (mínimo 5 caracteres).</small>
-        }
-      </section>
+            <section class="bg-white rounded-xl border border-surface-300 shadow-sm p-6">
+                <h3 class="text-lg font-bold mb-4"><span class="pi pi-truck text-orange-600 mr-1"></span> Dirección de
+                    envío</h3>
+                <textarea pTextarea formControlName="direccion_envio" rows="3" class="w-full"
+                    placeholder="Calle, número, ciudad"></textarea>
+                @if (form.get('direccion_envio')?.invalid && form.get('direccion_envio')?.touched) {
+                <small class="text-red-600">La dirección es obligatoria (mínimo 5 caracteres).</small>
+                }
+                <div class="flex items-center gap-2 mt-3">
+                    <p-checkbox formControlName="guardar_direccion" [binary]="true" inputId="guardarDir" />
+                    <label for="guardarDir" class="text-sm text-gray-600">Guardar como dirección predeterminada</label>
+                </div>
+            </section>
 
-      <section class="bg-white rounded-xl border border-surface-300 shadow-sm p-6">
-        <h3 class="text-lg font-bold mb-4"><span class="pi pi-credit-card text-orange-600 mr-1"></span> Método de pago</h3>
+            <section class="bg-white rounded-xl border border-surface-300 shadow-sm p-6">
+                <h3 class="text-lg font-bold mb-4"><span class="pi pi-credit-card text-orange-600 mr-1"></span> Método
+                    de pago</h3>
 
-        <p-select [options]="metodos" formControlName="metodo_pago" class="w-full" appendTo="body" />
+                <p-select [options]="metodos" formControlName="metodo_pago" class="w-full" appendTo="body" />
 
-        @if (metodo() === 'Tarjeta') {
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-          <div class="sm:col-span-2">
-            <label class="block text-sm font-medium text-gray-600 mb-1">Número de tarjeta</label>
-            <input pInputText formControlName="numero_tarjeta" placeholder="4111 1111 1111 1111" class="w-full" />
-            @if (form.get('numero_tarjeta')?.invalid && form.get('numero_tarjeta')?.touched) {
-            <small class="text-red-600">Ingresá un número de tarjeta válido.</small>
+                @if (metodo() === 'Tarjeta') {
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium text-gray-600 mb-1">Número de tarjeta</label>
+                        <input pInputText formControlName="numero_tarjeta" placeholder="4111 1111 1111 1111"
+                            class="w-full" />
+                        @if (form.get('numero_tarjeta')?.invalid && form.get('numero_tarjeta')?.touched) {
+                        <small class="text-red-600">Ingresá un número de tarjeta válido.</small>
+                        }
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 mb-1">Vencimiento (MM/AA)</label>
+                        <input pInputText formControlName="vencimiento" placeholder="12/28" class="w-full" />
+                        @if (form.get('vencimiento')?.invalid && form.get('vencimiento')?.touched) {
+                        <small class="text-red-600">Formato MM/AA.</small>
+                        }
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 mb-1">CVV</label>
+                        <input pInputText formControlName="cvv" placeholder="123" class="w-full" />
+                        @if (form.get('cvv')?.invalid && form.get('cvv')?.touched) {
+                        <small class="text-red-600">3 o 4 dígitos.</small>
+                        }
+                    </div>
+                    <p class="sm:col-span-2 text-xs text-gray-500">
+                        Pago simulado. La tarjeta 4000 0000 0000 0002 simula un rechazo.
+                    </p>
+                </div>
+                } @else {
+                <p class="mt-4 text-sm text-gray-600">
+                    El pedido quedará "Pendiente de pago" y al confirmar vas a ver las instrucciones para abonar.
+                </p>
+                }
+            </section>
+        </form>
+
+        <aside class="bg-white rounded-xl border border-surface-300 shadow-sm p-6 h-fit flex flex-col gap-3">
+            <h3 class="text-lg font-bold">Resumen</h3>
+            @for (item of carrito.items(); track item.producto.id) {
+            <div class="flex justify-between text-sm">
+                <span>{{ item.cantidad }} x {{ item.producto.nombre }}</span>
+                <span class="font-medium">{{ item.producto.precio! * item.cantidad |
+                    currency:'ARS':'symbol-narrow':'1.0-0' }}</span>
+            </div>
             }
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-600 mb-1">Vencimiento (MM/AA)</label>
-            <input pInputText formControlName="vencimiento" placeholder="12/28" class="w-full" />
-            @if (form.get('vencimiento')?.invalid && form.get('vencimiento')?.touched) {
-            <small class="text-red-600">Formato MM/AA.</small>
-            }
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-600 mb-1">CVV</label>
-            <input pInputText formControlName="cvv" placeholder="123" class="w-full" />
-            @if (form.get('cvv')?.invalid && form.get('cvv')?.touched) {
-            <small class="text-red-600">3 o 4 dígitos.</small>
-            }
-          </div>
-          <p class="sm:col-span-2 text-xs text-gray-500">
-            Pago simulado. La tarjeta 4000 0000 0000 0002 simula un rechazo.
-          </p>
-        </div>
-        } @else {
-        <p class="mt-4 text-sm text-gray-600">
-          El pedido quedará "Pendiente de pago" y al confirmar vas a ver las instrucciones para abonar.
-        </p>
-        }
-      </section>
-    </form>
-
-    <aside class="bg-white rounded-xl border border-surface-300 shadow-sm p-6 h-fit flex flex-col gap-3">
-      <h3 class="text-lg font-bold">Resumen</h3>
-      @for (item of carrito.items(); track item.producto.id) {
-      <div class="flex justify-between text-sm">
-        <span>{{ item.cantidad }} x {{ item.producto.nombre }}</span>
-        <span class="font-medium">{{ item.producto.precio! * item.cantidad | currency:'ARS':'symbol-narrow':'1.0-0' }}</span>
-      </div>
-      }
-      <hr class="border-surface-300" />
-      <div class="flex justify-between font-bold text-lg">
-        <span>Total</span>
-        <span>{{ carrito.total() | currency:'ARS':'symbol-narrow':'1.0-0' }}</span>
-      </div>
-      <p-button label="Confirmar pedido" icon="pi pi-check" styleClass="w-full" class="w-full"
-        [loading]="enviando()" (onClick)="confirmar()" />
-      <a routerLink="/carrito" class="text-center text-sm text-gray-600 hover:text-orange-600">Volver al carrito</a>
-    </aside>
-  </div>
+            <hr class="border-surface-300" />
+            <div class="flex justify-between font-bold text-lg">
+                <span>Total</span>
+                <span>{{ carrito.total() | currency:'ARS':'symbol-narrow':'1.0-0' }}</span>
+            </div>
+            <p-button label="Confirmar pedido" icon="pi pi-check" styleClass="w-full" class="w-full"
+                [loading]="enviando()" (onClick)="confirmar()" />
+            <a routerLink="/carrito" class="text-center text-sm text-gray-600 hover:text-orange-600">Volver al
+                carrito</a>
+        </aside>
+    </div>
 </div>

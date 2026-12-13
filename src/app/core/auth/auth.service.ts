@@ -34,6 +34,20 @@ export class AuthService {
     );
   }
 
+  direccionPredeterminada(): string {
+    try {
+      return JSON.parse(localStorage.getItem('user_data') ?? '{}').direccion_envio ?? '';
+    } catch {
+      return '';
+    }
+  }
+
+  guardarDireccion(direccion: string) {
+    return this.httpClient
+      .put<{ message: string; user: any }>(`${this.apiURL}perfil/direccion`, { direccion_envio: direccion })
+      .pipe(tap((res) => localStorage.setItem('user_data', JSON.stringify(res.user))));
+  }
+
   login(email: string, password: string) {
     return this.httpClient.post<LoginResponse>(`${this.apiURL}login`, { email, password }).pipe(
       tap((response) => {
