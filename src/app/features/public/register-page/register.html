@@ -1,0 +1,59 @@
+<div class="min-h-screen bg-gradient-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+  <p-card class="w-full max-w-md shadow-2xl">
+    <ng-template pTemplate="header">
+      <div class="text-center py-6">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-100 mb-4">
+          <i class="pi pi-user-plus text-3xl text-indigo-600"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">Crear cuenta</h2>
+        <p class="text-gray-600 text-sm">Registrate para comprar en FerreteSeba</p>
+      </div>
+    </ng-template>
+
+    <form [formGroup]="form" class="space-y-5 px-2 pb-2" (ngSubmit)="registrar()">
+      <div class="space-y-2">
+        <label class="block text-sm font-medium text-gray-700">Nombre</label>
+        <input type="text" formControlName="name" pInputText placeholder="Tu nombre" fluid />
+        @if (form.get('name')?.invalid && form.get('name')?.touched) {
+        <small class="text-red-600">El nombre debe tener al menos 3 caracteres.</small>
+        }
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-sm font-medium text-gray-700">Correo electronico</label>
+        <input type="email" formControlName="email" pInputText placeholder="ejemplo@correo.com" fluid />
+        @if (form.get('email')?.invalid && form.get('email')?.touched) {
+        <small class="text-red-600">Ingresa un correo valido.</small>
+        }
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-sm font-medium text-gray-700">Contrasena</label>
+        <p-password formControlName="password" placeholder="Minimo 8 caracteres" [toggleMask]="true"
+          [feedback]="false" fluid />
+        @if (form.get('password')?.invalid && form.get('password')?.touched) {
+        <small class="text-red-600">La contrasena debe tener al menos 8 caracteres.</small>
+        }
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-sm font-medium text-gray-700">Repetir contrasena</label>
+        <p-password formControlName="confirmar" placeholder="Repeti la contrasena" [toggleMask]="true"
+          [feedback]="false" fluid />
+        @if (form.hasError('noCoinciden') && form.get('confirmar')?.touched) {
+        <small class="text-red-600">Las contrasenas no coinciden.</small>
+        }
+      </div>
+
+      <button pButton type="submit" label="Crear cuenta" class="w-full py-3 text-base font-semibold"
+        style="background-color: #4f46e5; border-color: #4f46e5;" [loading]="isLoading()"></button>
+
+      <div class="text-center mt-4">
+        <p class="text-sm text-gray-600">
+          Ya tienes una cuenta?
+          <a routerLink="/login" class="text-indigo-600 hover:text-indigo-800 font-medium ml-1">Inicia sesion</a>
+        </p>
+      </div>
+    </form>
+  </p-card>
+</div>

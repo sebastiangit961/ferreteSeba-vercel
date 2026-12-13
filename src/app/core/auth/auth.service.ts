@@ -23,6 +23,17 @@ export class AuthService {
   estaLogueado = computed(() => this._role() !== null);
   esAdmin = computed(() => this._role() === 'Administrador');
 
+  register(name: string, email: string, password: string) {
+    return this.httpClient.post<LoginResponse>(`${this.apiURL}register`, { name, email, password }).pipe(
+      tap((response) => {
+        localStorage.setItem('access_token', response.access_token);
+        localStorage.setItem('user_data', JSON.stringify(response.user));
+        localStorage.setItem('role', response.role);
+        this._role.set(response.role);
+      })
+    );
+  }
+
   login(email: string, password: string) {
     return this.httpClient.post<LoginResponse>(`${this.apiURL}login`, { email, password }).pipe(
       tap((response) => {
