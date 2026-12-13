@@ -80,7 +80,7 @@ export class FormProducto {
 
     precio: [null as number | null, [
       Validators.required,
-      Validators.min(0)
+      Validators.min(0.01)
     ]],
 
     stock: [null as number | null, [

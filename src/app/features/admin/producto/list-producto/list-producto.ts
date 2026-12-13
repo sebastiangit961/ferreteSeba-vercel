@@ -53,6 +53,20 @@ export class ListaProductos {
     this.router.navigate(['/admin/form-producto']);
   }
 
+  cambiarEstado(p: Producto) {
+    this.productosService.cambiarEstado(p.id!).subscribe({
+      next: (res) => {
+        this.toastService.add({ severity: 'success', summary: res.message });
+        this.obtenerProducto();
+      },
+      error: (err) => this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: err.error?.message ?? 'No se pudo cambiar el estado.',
+      }),
+    });
+  }
+
   eliminarProducto(producto_id: number) {
     this.confirmationService.confirm({
       message: '¿Estás seguro de eliminar el producto?',
